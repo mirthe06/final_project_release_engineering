@@ -1,0 +1,10 @@
+pandas
+pyarrow
+pyyaml
+numpy
+torch
+sentence-transformers
+fasttext-wheel
+matplotlib
+jupyter
+huggingface_hub
