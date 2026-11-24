@@ -8,4 +8,4 @@ fasttext-wheel
 matplotlib
 jupyter
 huggingface_hub
-text_utils
+langdetect
