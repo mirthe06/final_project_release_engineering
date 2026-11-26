@@ -1,0 +1,13 @@
+{
+  "repo": "mvaccargiu/gitskills",
+  "revision": "ebab17454a7c236f8f26b183567f1a126f42e3f8",
+  "columns": {
+    "hash": "file_sha",
+    "basename": "filename",
+    "text": "content",
+    "first_commit": "first_commit_at",
+    "location": "location_class"
+  },
+  "start_time": "2025-10-01T00:00:00+00:00",
+  "end_time": "2026-08-01T00:00:00+00:00"
+}

@@ -1,7 +1,15 @@
-data/
+
+# Raw source data and large datasets
+data/raw/
+data/phase1/contents.parquet
+data/processed/contents.parquet
+
+# Models
+data/models/
+
+# Environment files
 .env
 .envrc
-.venv
+.venv/
 env/
 venv/
-
