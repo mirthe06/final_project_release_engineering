@@ -1,0 +1,9 @@
+{
+  "revision": "ebab17454a7c236f8f26b183567f1a126f42e3f8",
+  "main_rows": 406517,
+  "single_commit.parquet": 123712,
+  "description_only.parquet": 406517,
+  "english_only.parquet": 347637,
+  "repo_creation_cohort.parquet": 591349,
+  "row": "position in the content_hash-sorted main table (same order as phase 2 embeddings)"
+}
