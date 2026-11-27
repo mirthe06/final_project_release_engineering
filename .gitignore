@@ -5,6 +5,12 @@ data/phase1/contents.parquet
 data/processed/contents.parquet
 /data/phase3/english_only.parquet
 /data/phase3/repo_creation_cohort.parquet
+/data/phase2/embeddings/
+/data/phase2/pooled_sample.npz
+/data/phase3/english_only.parquet
+/data/phase3/repo_creation_cohort.parquet
+/data/phase3/description_only.parquet
+/data/phase3/single_commit.parquet
 
 # Models
 data/models/
