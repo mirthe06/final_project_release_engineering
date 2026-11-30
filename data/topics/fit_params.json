@@ -1,0 +1,26 @@
+{
+  "seed": 20270,
+  "umap": {
+    "n_neighbors": 15,
+    "n_components": 5,
+    "min_dist": 0.0,
+    "metric": "cosine"
+  },
+  "hdbscan": {
+    "min_cluster_size": 100,
+    "min_samples": 10,
+    "metric": "euclidean",
+    "cluster_selection_method": "eom"
+  },
+  "vectorizer": {
+    "stop_words": "english",
+    "min_df": 1,
+    "max_features": 100000,
+    "ngram_range": [
+      1,
+      2
+    ]
+  },
+  "n_pooled": 44152,
+  "n_topics": 94
+}
