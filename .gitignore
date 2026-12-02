@@ -10,6 +10,7 @@ data/processed/contents.parquet
 /data/phase3/repo_creation_cohort.parquet
 /data/phase3/description_only.parquet
 /data/phase3/single_commit.parquet
+data/topics/bertopic_model.pkl
 
 # Models
 data/models/

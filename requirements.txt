@@ -9,3 +9,7 @@ matplotlib
 jupyter
 huggingface_hub
 langdetect
+bertopic
+umap-learn
+hdbscan
+scikit-learn
