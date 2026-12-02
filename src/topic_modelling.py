@@ -52,7 +52,7 @@ HDBSCAN_PARAMS = dict(min_cluster_size=100, min_samples=10, metric="euclidean",
 # NB: BERTopic fits the vectorizer on ONE concatenated document PER TOPIC, so min_df counts
 # topics, not skills. min_df > 1 would drop terms that are exclusive to a single topic, i.e.
 # exactly the best labels. Vocabulary size is capped with max_features instead.
-VECTORIZER_PARAMS = dict(stop_words="english", min_df=1, max_df=0.3, max_features=100_000, ngram_range=(1, 2))
+VECTORIZER_PARAMS = dict(stop_words="english", min_df=1, max_features=100_000, ngram_range=(1, 2))
 
 
 def paths(root):
@@ -211,6 +211,12 @@ def analyse(a):
     if a.english_only:
         lang = pd.read_parquet(P["p2"] / "languages.parquet", columns=["lang"])["lang"].to_numpy()
 
+    # Plug-in entropy is biased downwards for small samples, and Oct/Nov are smaller than N.
+    # Size-matched entropy re-computes it on n_match skills per draw (the smallest cohort).
+    n_match = min(int((lang[S[0]] == "en").sum()) if lang is not None else len(S[0])
+                  for S in samples.values())
+    rng = np.random.default_rng(SEED)
+
     props = np.zeros((len(cohorts), B, K + 1))       # column 0 = outliers, 1..K = topics 0..K-1
     recs = []
     for ci, c in enumerate(cohorts):
@@ -226,11 +232,14 @@ def analyse(a):
             props[ci, b] = counts / counts.sum()
             tc = counts[1:]
             logk = np.log(K)
+            sub = rng.choice(idx, n_match, replace=False)
+            tcm = np.bincount(topics[sub] + 1, minlength=K + 1)[1:].astype(float)
             recs.append(dict(
                 cohort=c, draw=b, n=int(counts.sum()), degenerate=degenerate,
                 outlier_share=counts[0] / counts.sum(),
                 entropy_norm=shannon(tc) / logk,
                 entropy_norm_mm=shannon(tc, True) / logk,
+                entropy_norm_matched=shannon(tcm) / logk,
                 entropy_incl_outlier_norm=shannon(counts) / np.log(K + 1),
             ))
     sfx = "_en" if a.english_only else ""
@@ -243,7 +252,8 @@ def analyse(a):
     summ = draws.groupby("cohort").agg(
         n=("n", "mean"), degenerate=("degenerate", "first"),
         **{f"{m}_{s}": (m, f) for m in
-           ["outlier_share", "entropy_norm", "entropy_norm_mm", "entropy_incl_outlier_norm"]
+           ["outlier_share", "entropy_norm", "entropy_norm_mm", "entropy_norm_matched",
+            "entropy_incl_outlier_norm"]
            for s, f in [("mean", "mean"), ("lo", lambda x: q(x, 2.5)), ("hi", lambda x: q(x, 97.5))]},
     ).reset_index()
     summ["partial"] = summ["cohort"] == PARTIAL_COHORT
@@ -269,6 +279,9 @@ def analyse(a):
         delta_mean=delta.mean(0), delta_lo=np.percentile(delta, 2.5, axis=0),
         delta_hi=np.percentile(delta, 97.5, axis=0)))
     ch["label"] = ch["topic"].map(labels)
+    n_by_cohort = draws.groupby("cohort")["n"].mean()
+    ch["count_first"] = ch["share_first"] * n_by_cohort[a.first]   # skills behind the first share
+    ch["count_last"] = ch["share_last"] * n_by_cohort[a.last]
     ch["abs_delta"] = ch["delta_mean"].abs()
     ch = ch.sort_values("abs_delta", ascending=False).drop(columns="abs_delta")
     ch.to_csv(P["out"] / f"topic_changes_{a.first}_{a.last}{sfx}.csv", index=False)
@@ -312,15 +325,19 @@ def plot(a):
     fig.savefig(P["fig"] / f"topic_share_evolution{sfx}.pdf", bbox_inches="tight")
     fig.savefig(P["fig"] / f"topic_share_evolution{sfx}.png", dpi=200, bbox_inches="tight")
 
-    # Fig 2: entropy and outlier share
+    # Fig 2: size-matched entropy and outlier share (plug-in entropy is biased for small cohorts)
+    short = [c[2:] for c in cohorts]                     # "2025-10" -> "25-10"
     fig, axs = plt.subplots(1, 2, figsize=(3.4, 1.9), sharex=True)
-    for ax, col, ttl in [(axs[0], "entropy_norm", "normalised topic entropy"),
-                         (axs[1], "outlier_share", "outlier share")]:
+    for ax, col, ttl, ylim in [
+        (axs[0], "entropy_norm_matched", "normalised topic entropy\n(size-matched)", (0.85, 1.0)),
+        (axs[1], "outlier_share", "outlier share", (0.40, 0.55)),
+    ]:
         mark_partial(ax)
         ax.plot(x, summ[f"{col}_mean"], marker="o", ms=2.5, lw=1)
         ax.fill_between(x, summ[f"{col}_lo"], summ[f"{col}_hi"], alpha=0.2)
+        ax.set_ylim(*ylim)
         ax.set_title(ttl, fontsize=7)
-        ax.set_xticks(x, cohorts, rotation=60, ha="right")
+        ax.set_xticks(x, short, rotation=60, ha="right", fontsize=6)
     fig.tight_layout()
     fig.savefig(P["fig"] / f"topic_entropy_outliers{sfx}.pdf", bbox_inches="tight")
     fig.savefig(P["fig"] / f"topic_entropy_outliers{sfx}.png", dpi=200, bbox_inches="tight")
