@@ -20,3 +20,13 @@ Run from the repository root, in this order:
 Robustness variants: add `--english-only` to `analyse` and `plot`; `--last 2026-06` excludes the partial July cohort from the first-to-last comparison.
 
 Outputs: tables in `data/topics/` (e.g. `topic_labels.csv`, `topic_changes_2025-10_2026-07.csv`), figures in `figures/`.
+
+## Reuse analysis (RQ2)
+
+Requires the outputs of the data pipeline: `data/phase1/contents.parquet` and `data/phase2/` (`embeddings/shard_*.npz`, `samples.npz`, `sampling.json`).
+
+Run `notebooks/RQ2.ipynb` from the `notebooks/` folder. Thresholds are set in the first code cell (`TAU1 = 0.95`, `TAU2 = 0.90`, `B = 100`). The first cell checks that the embeddings match `contents.parquet` and stops if a shard is a copy of another.
+
+The nearest-neighbour search against earlier cohorts is the slow part (exact FAISS search over all 406k skills).
+
+Outputs: `data/rq2/rq2_contributions.csv` (slopes and 95% intervals per population), figures in `figures/rq2_slopes.png`.

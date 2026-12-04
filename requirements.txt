@@ -13,3 +13,5 @@ bertopic
 umap-learn
 hdbscan
 scikit-learn
+faiss-cpu
+scipy
