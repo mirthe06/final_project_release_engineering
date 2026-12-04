@@ -4,7 +4,9 @@ Final Project Release Engineering November 2026
 
 First make a new virtual environment, then use pip install -r requirements.txt to download the requirements for this project.
 
-To get all the data, run Data_processing and Robustness notebooks. Do not run embeddings, unless you have a very powerful computer. It works on google colab, but for 2 out of 21 shards, it can already take 23 hours.
+## Pre-processing
+Set download to True if you do not have the start data to replicate. After that, keep it on false. 
+Running the processing and robustness notebook both take approximately half an hour, do not run embeddings unless you have a good GPU or implement the code to use it on a device like Google Colab. Simple computers can not properly process the shards, and thus can take more than half a day per shard. 
 
 ## Topic modelling (RQ1, topic composition)
 
